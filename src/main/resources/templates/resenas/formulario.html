@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calificar cancha')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="panel-cancha p-4 mb-4" th:attr="data-deporte-acento=${reserva.tipoCancha()}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="deporte-pill mb-1" th:attr="data-deporte-badge=${reserva.tipoCancha()}"
+                      th:text="${reserva.tipoCancha()}">Deporte</span>
+                <h1 class="h1-cancha mb-1" th:text="'Reseña — ' + ${reserva.cancha()}">Reseña</h1>
+                <div class="text-muted small tabular">
+                    <span th:text="${#temporals.format(reserva.fecha(), 'dd/MM/yyyy')}">01/01/2026</span> ·
+                    <span th:text="${#temporals.format(reserva.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(reserva.horaFin(), 'HH:mm')}">10:00 - 11:00</span>
+                </div>
+            </div>
+            <a th:href="@{/reservas/{id}(id=${reserva.idReserva()})}" class="btn btn-outline-secondary btn-sm">Volver a la reserva</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 h-100">
+                <h2 class="h4 mb-3">Tu calificación</h2>
+
+                <div th:if="${miResena != null}">
+                    <div class="alert alert-success small">
+                        Ya registraste tu reseña para esta reserva el
+                        <span class="tabular" th:text="${#temporals.format(miResena.fecha(), 'dd/MM/yyyy HH:mm')}">fecha</span>.
+                    </div>
+                    <div class="fs-3 stars-readonly mb-2">
+                        <span th:each="i : ${#numbers.sequence(1, 5)}"
+                              th:text="${i <= miResena.puntuacion() ? '★' : '☆'}">★</span>
+                    </div>
+                    <p class="mb-0 texto-medida" th:text="${miResena.comentario() ?: 'Sin comentario.'}">Comentario</p>
+                </div>
+
+                <div th:if="${miResena == null and reserva.estado() != 'FINALIZADA'}" class="alert alert-info mb-0 small">
+                    Solo puedes dejar una reseña cuando la reserva haya pasado al estado <strong>Finalizada</strong> y hayas pagado tu cuota.
+                </div>
+
+                <form th:if="${miResena == null and reserva.estado() == 'FINALIZADA'}"
+                      th:action="@{/reservas/{id}/resena(id=${reserva.idReserva()})}" method="post">
+                    <div class="mb-3">
+                        <span class="form-label d-block fw-semibold">Puntuación (1 a 5 estrellas)</span>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="puntuacion" value="5" required>
+                            <label for="star5" title="5 estrellas" aria-label="5 estrellas">★</label>
+                            <input type="radio" id="star4" name="puntuacion" value="4">
+                            <label for="star4" title="4 estrellas" aria-label="4 estrellas">★</label>
+                            <input type="radio" id="star3" name="puntuacion" value="3">
+                            <label for="star3" title="3 estrellas" aria-label="3 estrellas">★</label>
+                            <input type="radio" id="star2" name="puntuacion" value="2">
+                            <label for="star2" title="2 estrellas" aria-label="2 estrellas">★</label>
+                            <input type="radio" id="star1" name="puntuacion" value="1">
+                            <label for="star1" title="1 estrella" aria-label="1 estrella">★</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="comentario" class="form-label mb-0 fw-semibold">Comentario corto (opcional)</label>
+                            <span id="contadorComentario" class="small text-muted tabular">0 / 300</span>
+                        </div>
+                        <textarea id="comentario" name="comentario" rows="3" maxlength="300" class="form-control"
+                                  data-contador="contadorComentario"
+                                  placeholder="Cuéntanos cómo estuvo la cancha y la experiencia..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Enviar reseña</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 h-100">
+                <h2 class="h4 mb-3">Reseñas de los participantes</h2>
+                <div th:if="${#lists.isEmpty(resenas)}" class="estado-vacio">
+                    <p class="small text-muted mb-0">Aún no hay reseñas registradas para esta reserva.</p>
+                </div>
+                <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(resenas)}">
+                    <div class="list-group-item px-0" th:each="r : ${resenas}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="small" th:text="${r.autor()}">Autor</strong>
+                            <span class="small text-muted tabular" th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        </div>
+                        <div class="stars-readonly mb-1">
+                            <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                  th:text="${i <= r.puntuacion() ? '★' : '☆'}">★</span>
+                        </div>
+                        <p class="small mb-0 text-secondary texto-medida" th:text="${r.comentario() ?: 'Sin comentario.'}">Comentario</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

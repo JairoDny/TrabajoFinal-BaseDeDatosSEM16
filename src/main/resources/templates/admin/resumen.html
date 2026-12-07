@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel administrador')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h1-cancha mb-0">Panel de administración</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/reservas}" class="btn btn-outline-primary btn-sm">Ver todas las reservas</a>
+            <a th:href="@{/admin/canchas}" class="btn btn-outline-secondary btn-sm">Canchas</a>
+            <a th:href="@{/admin/tarifas}" class="btn btn-outline-secondary btn-sm">Tarifas</a>
+            <a th:href="@{/admin/alumnos}" class="btn btn-outline-secondary btn-sm">Matrículas</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="panel-cancha p-4 h-100">
+                <div class="small text-muted">Total recaudado</div>
+                <div class="marcador marcador-xl" style="color: var(--futbol);"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(totales.totalRecaudado(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel-cancha p-4 h-100">
+                <div class="small text-muted">Por recaudar (por cancelar)</div>
+                <div class="marcador marcador-xl"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(totales.totalPorRecaudar(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel-cancha p-4 h-100">
+                <div class="small text-muted">Reembolsos pendientes (canceladas)</div>
+                <div class="marcador marcador-xl" style="color: var(--fronton);"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(totales.totalReembolso(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-cancha p-4 mb-4">
+        <h2 class="h4 mb-3">Reservas por estado</h2>
+        <div th:if="${#lists.isEmpty(conteos)}" class="estado-vacio small text-muted">Sin reservas registradas.</div>
+        <div th:if="${!#lists.isEmpty(conteos)}">
+            <!-- Barra horizontal proporcional hecha solo con CSS -->
+            <div class="barra-estados-admin mb-3" role="img" aria-label="Distribución proporcional de reservas por estado">
+                <div th:each="c : ${conteos}"
+                     class="barra-estado-seg"
+                     th:classappend="'seg-' + ${c.estado()}"
+                     th:style="'flex-grow:' + ${c.cantidad()} + '; flex-basis: 0;'"
+                     th:title="${@estadoUtil.textoReserva(c.estado()) + ': ' + c.cantidad()}"></div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-2 col-6" th:each="c : ${conteos}">
+                    <a th:href="@{/admin/reservas(estado=${c.estado()})}"
+                       class="panel-cancha p-3 d-block text-decoration-none text-dark h-100"
+                       style="background-color: var(--tiza);">
+                        <div class="mb-2">
+                            <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(c.estado())}"
+                                  th:text="${@estadoUtil.textoReserva(c.estado())}">Estado</span>
+                        </div>
+                        <div class="marcador marcador-lg" th:text="${c.cantidad()}">0</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-cancha p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Próximas reservas activas</h2>
+            <a th:href="@{/admin/reservas}" class="small fw-semibold text-decoration-none">Ver todas</a>
+        </div>
+        <div th:if="${#lists.isEmpty(proximas)}" class="estado-vacio small text-muted">No hay próximas reservas activas.</div>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(proximas)}">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cancha</th>
+                    <th>Fecha y horario</th>
+                    <th>Organizador</th>
+                    <th>Estado</th>
+                    <th>Pagos</th>
+                    <th class="text-end">Detalle</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${proximas}">
+                    <td class="tabular text-muted" th:text="${r.idReserva()}">1</td>
+                    <td>
+                        <div class="fw-medium" th:text="${r.cancha()}">Cancha</div>
+                        <span class="deporte-pill" th:attr="data-deporte-badge=${r.tipoCancha()}"
+                              th:text="${r.tipoCancha()}">Deporte</span>
+                    </td>
+                    <td class="small tabular">
+                        <span th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy')}">01/01/2026</span> ·
+                        <span th:text="${#temporals.format(r.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(r.horaFin(), 'HH:mm')}">10:00</span>
+                    </td>
+                    <td class="small" th:text="${r.organizador()}">Organizador</td>
+                    <td>
+                        <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(r.estado())}"
+                              th:text="${@estadoUtil.textoReserva(r.estado())}">Estado</span>
+                    </td>
+                    <td class="small tabular" th:text="${r.cuotasPagadas() + '/' + r.participantes() + ' · S/ ' + #numbers.formatDecimal(r.recaudado(), 1, 'NONE', 2, 'POINT')}">0/0</td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/reservas/{id}(id=${r.idReserva()})}" class="btn btn-outline-primary btn-sm">Ver</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

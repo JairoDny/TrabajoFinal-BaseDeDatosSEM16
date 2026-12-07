@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis cuotas y pagos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h1-cancha mb-0">Mis cuotas</h1>
+        <span class="badge bg-secondary">Pago simulado: no se conecta a ningún banco</span>
+    </div>
+
+    <div class="panel-cancha p-4 mb-4">
+        <h2 class="h4 mb-3">Cuotas pendientes por pagar</h2>
+        <div th:if="${#lists.isEmpty(pendientes)}" class="estado-vacio">
+            <p class="small text-muted mb-0">No tienes cuotas pendientes por pagar en este momento.</p>
+        </div>
+
+        <div class="row g-3" th:if="${!#lists.isEmpty(pendientes)}">
+            <div class="col-lg-6" th:each="c : ${pendientes}">
+                <div class="panel-cancha p-4 h-100" th:attr="data-deporte-acento=${c.tipoCancha()}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="deporte-pill mb-1" th:attr="data-deporte-badge=${c.tipoCancha()}"
+                                  th:text="${c.tipoCancha()}">Deporte</span>
+                            <div class="fw-bold">
+                                <a th:href="@{/reservas/{id}(id=${c.idReserva()})}" class="text-decoration-none"
+                                   th:text="'Reserva #' + ${c.idReserva()} + ' — ' + ${c.cancha()}">Reserva</a>
+                            </div>
+                            <div class="small text-muted tabular">
+                                <span th:text="${#temporals.format(c.fecha(), 'dd/MM/yyyy')}">01/01/2026</span> ·
+                                <span th:text="${#temporals.format(c.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(c.horaFin(), 'HH:mm')}">16:00 - 18:00</span>
+                            </div>
+                            <div class="small text-muted" th:text="'Organiza: ' + ${c.organizador()}">Organizador</div>
+                        </div>
+                        <span class="marcador marcador-xl"
+                              th:text="'S/ ' + ${#numbers.formatDecimal(c.monto(), 1, 'NONE', 2, 'POINT')}">S/ 16.60</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 py-2 px-3 rounded mb-3"
+                         style="background-color: var(--tiza);" th:if="${c.venceEn() != null}">
+                        <span class="small text-muted">Plazo límite:</span>
+                        <strong class="small tabular" th:text="${#temporals.format(c.venceEn(), 'dd/MM/yyyy HH:mm')}">--</strong>
+                        <span class="chip-tiempo ms-auto"
+                              th:attr="data-vence=${#temporals.format(c.venceEn(), 'yyyy-MM-dd''T''HH:mm:ss') + '-05:00'}"></span>
+                    </div>
+
+                    <form th:action="@{/pagos/cuotas/{id}/pagar(id=${c.idCuota()})}" method="post" class="row g-3">
+                        <div class="col-12">
+                            <span class="form-label small fw-semibold d-block mb-1">Medio de pago</span>
+                            <div class="medio-pago-grupo">
+                                <div class="medio-pago-opcion" th:each="m, mIter : ${mediosPago}">
+                                    <input type="radio"
+                                           th:id="${'mp-' + c.idCuota() + '-' + m.idMedioPago()}"
+                                           name="idMedioPago"
+                                           th:value="${m.idMedioPago()}"
+                                           th:checked="${mIter.first}"
+                                           required>
+                                    <label th:for="${'mp-' + c.idCuota() + '-' + m.idMedioPago()}"
+                                           th:text="${m.nombre()}">YAPE</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label th:for="${'op-' + c.idCuota()}" class="form-label small fw-semibold mb-1">N° de operación</label>
+                            <input th:id="${'op-' + c.idCuota()}" type="text" name="numeroOperacion" class="form-control"
+                                   placeholder="Ej. YAPE-998877" pattern="[A-Za-z0-9-]{6,20}" required>
+                            <div class="form-text">
+                                Pago simulado: no se conecta a ningún banco. Ingresa 6 a 20 caracteres alfanuméricos o guiones.
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success">Registrar pago de cuota</button>
+                            <a th:href="@{/reservas/{id}(id=${c.idReserva()})}" class="btn btn-outline-secondary">Ver reporte</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-cancha p-4">
+        <h2 class="h4 mb-3">Historial de cuotas</h2>
+        <div th:if="${#lists.isEmpty(historial)}" class="estado-vacio">
+            <p class="small text-muted mb-0">Aún no registras cuotas pagadas o cerradas.</p>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(historial)}">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Reserva</th>
+                    <th>Fecha partido</th>
+                    <th>Monto</th>
+                    <th>Estado cuota</th>
+                    <th>Estado reserva</th>
+                    <th>Pago</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${historial}">
+                    <td>
+                        <a th:href="@{/reservas/{id}(id=${h.idReserva()})}" class="fw-medium text-decoration-none"
+                           th:text="'#' + ${h.idReserva()} + ' ' + ${h.cancha()}">Cancha</a>
+                    </td>
+                    <td class="small tabular"
+                        th:text="${#temporals.format(h.fecha(), 'dd/MM/yyyy')} + ' ' + ${#temporals.format(h.horaInicio(), 'HH:mm')}">
+                        Fecha
+                    </td>
+                    <td class="tabular fw-semibold"
+                        th:text="${h.monto() != null ? 'S/ ' + #numbers.formatDecimal(h.monto(), 1, 'NONE', 2, 'POINT') : '-'}">S/ 10.00</td>
+                    <td>
+                        <span class="badge" th:classappend="${@estadoUtil.badgeCuota(h.estadoCuota())}"
+                              th:text="${@estadoUtil.textoCuota(h.estadoCuota())}">Pagada</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${@estadoUtil.badgeReserva(h.estadoReserva())}"
+                              th:text="${@estadoUtil.textoReserva(h.estadoReserva())}">Estado</span>
+                    </td>
+                    <td class="small text-muted tabular">
+                        <span th:if="${h.fechaPago() != null}"
+                              th:text="${h.medioPago() + ' · ' + h.numeroOperacion() + ' (' + #temporals.format(h.fechaPago(), 'dd/MM/yyyy HH:mm') + ')'}">
+                            YAPE
+                        </span>
+                        <span th:if="${h.pagadoPor() != null}" th:text="' · Por: ' + ${h.pagadoPor()}"></span>
+                        <span th:if="${h.fechaPago() == null}">-</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

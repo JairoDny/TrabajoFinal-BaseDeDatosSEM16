@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+            <div class="panel-cancha overflow-hidden">
+                <div class="hero p-4">
+                    <svg class="hero-lineas" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+                        <rect x="14" y="14" width="372" height="132" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+                        <line x1="200" y1="14" x2="200" y2="146" stroke="#FFFFFF" stroke-width="2"/>
+                        <circle cx="200" cy="80" r="36" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+                        <rect x="14" y="44" width="46" height="72" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+                        <rect x="340" y="44" width="46" height="72" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+                    </svg>
+                    <div class="hero-contenido">
+                        <h1 class="h2-cancha mb-1">Reserva tu cancha y divide el pago</h1>
+                        <p class="small mb-0 opacity-75">Organiza partidos, invita jugadores y controla cada cuota desde un solo lugar.</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                        Correo o contraseña incorrectos, o cuenta inactiva.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-info py-2 small">
+                        Sesión cerrada correctamente.
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-medium">Correo electrónico</label>
+                            <input type="email" id="email" name="email" class="form-control"
+                                   placeholder="usuario@institucion.edu.pe" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label fw-medium">Contraseña</label>
+                            <input type="password" id="password" name="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                            <span>Ingresar</span>
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+                    <p class="mb-0 text-center small text-muted">
+                        ¿No tienes cuenta?
+                        <a th:href="@{/registro}" class="fw-semibold text-decoration-none">Regístrate aquí</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7" th:if="${demoLoginEnabled}">
+            <div class="panel-cancha p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h4 mb-0">Usuarios de prueba para acceso y revisión rápida</h2>
+                    <span class="badge bg-secondary tabular">Contraseña común: <code>Demo2026!</code></span>
+                </div>
+                <p class="text-muted small mb-3 texto-medida">
+                    Selecciona cualquier perfil y pulsa Entrar para revisar el flujo sin escribir contraseña.
+                </p>
+
+                <div th:if="${demoError}" class="alert alert-warning small" th:text="${demoError}"></div>
+
+                <div class="demo-lista-scroll" th:if="${demoUsuarios != null}">
+                    <div class="mb-3">
+                        <div class="small fw-semibold text-muted mb-2">Administración</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="demo-fila d-flex flex-wrap justify-content-between align-items-center gap-2"
+                                 th:each="u : ${demoUsuarios}" th:if="${u.rol() == 'ADMINISTRADOR'}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circulo avatar-circulo-sm"
+                                          th:attr="data-avatar-nombre=${u.nombreCompleto()}" aria-hidden="true"></span>
+                                    <div>
+                                        <div class="small fw-semibold" th:text="${u.nombreCompleto()}">Nombre</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;" th:text="${u.nota()}">Nota</div>
+                                    </div>
+                                </div>
+                                <form th:action="@{/demo-login/{id}(id=${u.idUsuario()})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Entrar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small fw-semibold text-muted mb-2">Docentes</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="demo-fila d-flex flex-wrap justify-content-between align-items-center gap-2"
+                                 th:each="u : ${demoUsuarios}" th:if="${u.rol() == 'PROFESOR'}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circulo avatar-circulo-sm"
+                                          th:attr="data-avatar-nombre=${u.nombreCompleto()}" aria-hidden="true"></span>
+                                    <div>
+                                        <div class="small fw-semibold" th:text="${u.nombreCompleto()}">Nombre</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;" th:text="${u.nota()}">Nota</div>
+                                    </div>
+                                </div>
+                                <form th:action="@{/demo-login/{id}(id=${u.idUsuario()})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Entrar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="small fw-semibold text-muted mb-2">Alumnos</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="demo-fila d-flex flex-wrap justify-content-between align-items-center gap-2"
+                                 th:each="u : ${demoUsuarios}" th:if="${u.rol() == 'ALUMNO'}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circulo avatar-circulo-sm"
+                                          th:attr="data-avatar-nombre=${u.nombreCompleto()}" aria-hidden="true"></span>
+                                    <div>
+                                        <div class="small fw-semibold" th:text="${u.nombreCompleto()}">Nombre</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;" th:text="${u.nota()}">Nota</div>
+                                    </div>
+                                </div>
+                                <form th:action="@{/demo-login/{id}(id=${u.idUsuario()})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Entrar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

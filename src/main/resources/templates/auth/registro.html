@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro de usuario')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4">
+                <h1 class="h2-cancha mb-2">Crear cuenta de jugador</h1>
+                <div class="alert alert-info small mb-3 d-flex align-items-start gap-2">
+                    <i class="bi bi-info-circle-fill mt-1" aria-hidden="true"></i>
+                    <span>Un alumno necesita matrícula activa para organizar reservas; el administrador puede registrarla.</span>
+                </div>
+
+                <form th:action="@{/registro}" th:object="${form}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="tipoUsuario" class="form-label fw-medium">Tipo de usuario</label>
+                            <select id="tipoUsuario" th:field="*{tipoUsuario}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('tipoUsuario')} ? 'is-invalid'">
+                                <option value="ALUMNO">Alumno</option>
+                                <option value="PROFESOR">Profesor</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{tipoUsuario}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="codigoInstitucional" class="form-label fw-medium">Código institucional</label>
+                            <input type="text" id="codigoInstitucional" th:field="*{codigoInstitucional}" class="form-control"
+                                   placeholder="Ej. A2026099"
+                                   th:classappend="${#fields.hasErrors('codigoInstitucional')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{codigoInstitucional}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nombres" class="form-label fw-medium">Nombres</label>
+                            <input type="text" id="nombres" th:field="*{nombres}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('nombres')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nombres}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="apellidos" class="form-label fw-medium">Apellidos</label>
+                            <input type="text" id="apellidos" th:field="*{apellidos}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="email" class="form-label fw-medium">Correo institucional</label>
+                            <input type="email" id="email" th:field="*{email}" class="form-control"
+                                   placeholder="nombre@institucion.edu.pe"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="telefono" class="form-label fw-medium">Teléfono (opcional)</label>
+                            <input type="text" id="telefono" th:field="*{telefono}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="password" class="form-label fw-medium">Contraseña (mínimo 8 caracteres)</label>
+                            <input type="password" id="password" th:field="*{password}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+                        <a th:href="@{/login}" class="btn btn-outline-secondary">Volver al login</a>
+                        <button type="submit" class="btn btn-primary">Crear cuenta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

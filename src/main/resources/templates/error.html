@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="panel-cancha p-4 border-danger">
+                <div class="d-flex align-items-center gap-2 text-danger mb-2">
+                    <i class="bi bi-exclamation-octagon-fill fs-4" aria-hidden="true"></i>
+                    <h1 class="h3 mb-0 text-danger">No se pudo completar la acción</h1>
+                </div>
+                <p class="mb-4 texto-medida" th:text="${mensaje ?: 'Ocurrió un error al procesar tu solicitud o no tienes permisos para acceder.'}">
+                    Ocurrió un error.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/}" class="btn btn-primary">Ir al inicio</a>
+                    <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Volver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

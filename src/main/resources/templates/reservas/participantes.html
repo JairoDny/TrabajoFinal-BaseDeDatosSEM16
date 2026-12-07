@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Participantes de reserva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="panel-cancha p-4 mb-4" th:attr="data-deporte-acento=${reserva.tipoCancha()}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="deporte-pill" th:attr="data-deporte-badge=${reserva.tipoCancha()}"
+                          th:text="${reserva.tipoCancha()}">DEPORTE</span>
+                    <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(reserva.estado())}"
+                          th:text="${@estadoUtil.textoReserva(reserva.estado())}">Armando lista</span>
+                </div>
+                <h1 class="h1-cancha mb-1" th:text="'Armar lista — Reserva #' + ${reserva.idReserva()}">Reserva</h1>
+                <div class="text-muted small tabular">
+                    <strong th:text="${reserva.cancha()}">Cancha</strong> ·
+                    <span th:text="${#temporals.format(reserva.fecha(), 'dd/MM/yyyy')}">01/01/2026</span> ·
+                    <span th:text="${#temporals.format(reserva.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(reserva.horaFin(), 'HH:mm')}">18:00 - 19:00</span> ·
+                    Total: <strong th:text="'S/ ' + ${#numbers.formatDecimal(reserva.montoTotal(), 1, 'NONE', 2, 'POINT')}">S/ 80.00</strong>
+                </div>
+            </div>
+            <div class="text-md-end">
+                <div class="small text-muted">Cierre del borrador</div>
+                <div class="fw-semibold tabular mb-1" th:text="${#temporals.format(reserva.venceEn(), 'dd/MM/yyyy HH:mm')}">--</div>
+                <span id="countdownBorrador" class="chip-tiempo"
+                      th:attr="data-vence=${#temporals.format(reserva.venceEn(), 'yyyy-MM-dd''T''HH:mm:ss') + '-05:00'}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h4 mb-0">Alineación de jugadores</h2>
+                    <span class="marcador marcador-lg tabular"
+                          th:text="${#lists.size(participantes)} + ' de ' + ${reserva.minParticipantes()} + '–' + ${reserva.maxParticipantes()} + ' jugadores'">
+                        1 de 10–14 jugadores
+                    </span>
+                </div>
+
+                <!-- Medidor visual de mínimo y máximo -->
+                <div class="mb-3"
+                     th:with="total=${#lists.size(participantes)},
+                              minP=${reserva.minParticipantes()},
+                              maxP=${reserva.maxParticipantes()},
+                              pct=${(total * 100) / maxP}">
+                    <div class="medidor-track mb-1">
+                        <div class="medidor-fill"
+                             th:classappend="${total < minP ? 'bajo' : 'ok'}"
+                             th:style="'width:' + ${pct > 100 ? 100 : pct} + '%'"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted tabular">
+                        <span>Mínimo: <strong th:text="${minP}">10</strong></span>
+                        <span th:if="${total < minP}" class="fw-semibold" style="color: var(--amarillo-texto);">
+                            Faltan <span th:text="${minP - total}">1</span> para el mínimo
+                        </span>
+                        <span th:if="${total >= minP}" class="fw-semibold" style="color: var(--futbol);">
+                            Rango válido para enviar
+                        </span>
+                        <span>Máximo: <strong th:text="${maxP}">14</strong></span>
+                    </div>
+                </div>
+
+                <!-- Alineación con círculos e iniciales -->
+                <div class="alineacion-grid mb-3">
+                    <div class="jugador-alineacion" th:each="p : ${participantes}">
+                        <span class="jugador-anillo"
+                              th:classappend="${p.esOrganizador() ? 'anillo-pagada' : 'anillo-pendiente'}">
+                            <span th:attr="data-avatar-nombre=${p.participante()}" aria-hidden="true">JG</span>
+                            <span th:if="${p.esOrganizador()}" class="capitan-marca" title="Organizador">C</span>
+                        </span>
+                        <div class="lh-sm">
+                            <div class="small fw-semibold" th:text="${p.participante()}">Nombre</div>
+                            <div class="text-muted" style="font-size: 0.74rem;" th:text="${p.email()}">correo</div>
+                        </div>
+                        <form th:if="${!p.esOrganizador()}"
+                              th:action="@{/reservas/{id}/participantes/{uid}/quitar(id=${reserva.idReserva()}, uid=${p.idUsuario()})}"
+                              method="post" class="m-0 ms-1">
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    th:attr="aria-label=${'Quitar a ' + p.participante()}">
+                                Quitar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Vista previa de cuota en grande -->
+                <div class="border rounded p-3 mb-3" style="background-color: var(--tiza);">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-6">
+                            <div class="small text-muted">Cuota estimada por invitado</div>
+                            <div class="marcador marcador-xl"
+                                 th:text="'S/ ' + ${#numbers.formatDecimal(preview.cuotaInvitado(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="small text-muted">Cuota del organizador</div>
+                            <div class="marcador marcador-lg"
+                                 th:text="'S/ ' + ${#numbers.formatDecimal(preview.cuotaOrganizador(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+                        </div>
+                    </div>
+                    <p class="text-muted mt-2 mb-0" style="font-size: 0.78rem;">
+                        El organizador cuenta como participante. Si la división no es exacta, los invitados pagan un monto redondeado a S/ 0.10 hacia abajo y el organizador paga la diferencia mínima.
+                    </p>
+                </div>
+
+                <form th:action="@{/reservas/{id}/enviar(id=${reserva.idReserva()})}" method="post">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send-check" aria-hidden="true"></i>
+                        <span>Confirmar y enviar cuotas</span>
+                    </button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">
+                    Al enviar las cuotas todos recibirán notificación y tendrán 20 horas para pagar (o hasta 1 hora antes del inicio, lo que ocurra primero).
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 mb-4">
+                <h2 class="h4 mb-3">Buscar jugadores</h2>
+                <form id="formBuscarJugador" th:action="@{/reservas/{id}/participantes(id=${reserva.idReserva()})}"
+                      method="get" class="input-group mb-3">
+                    <label for="inputBuscarJugador" class="visually-hidden">Buscar jugador por correo o nombre</label>
+                    <input id="inputBuscarJugador" type="text" name="q" class="form-control" th:value="${q}"
+                           placeholder="Buscar por correo exacto o nombre completo (mín. 2 letras)">
+                    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+                </form>
+
+                <div id="contenedorResultadosBusqueda">
+                    <div th:if="${q != null and !#strings.isEmpty(q)}">
+                        <div th:if="${#lists.isEmpty(resultadosBusqueda)}" class="estado-vacio small text-muted">
+                            No se encontraron jugadores activos disponibles para agregar con "<span th:text="${q}"></span>".
+                        </div>
+                        <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(resultadosBusqueda)}">
+                            <div class="demo-fila d-flex justify-content-between align-items-center gap-2"
+                                 th:each="u : ${resultadosBusqueda}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circulo avatar-circulo-sm"
+                                          th:attr="data-avatar-nombre=${u.nombreCompleto()}" aria-hidden="true"></span>
+                                    <div>
+                                        <div class="fw-semibold small" th:text="${u.nombreCompleto()}">Nombre</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;"
+                                             th:text="${u.email() + ' · ' + u.rol()}">correo</div>
+                                    </div>
+                                </div>
+                                <form th:action="@{/reservas/{id}/participantes/agregar(id=${reserva.idReserva()})}" method="post" class="m-0">
+                                    <input type="hidden" name="idUsuarioParticipante" th:value="${u.idUsuario()}">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Agregar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-cancha p-4">
+                <h2 class="h4 mb-2">Contactos recientes</h2>
+                <p class="small text-muted mb-3">Personas con las que ya confirmaste reservas anteriormente.</p>
+
+                <div th:if="${#lists.isEmpty(contactos)}" class="estado-vacio small text-muted">
+                    No hay contactos recientes disponibles para agregar.
+                </div>
+                <div class="d-flex flex-wrap gap-2" th:if="${!#lists.isEmpty(contactos)}">
+                    <form th:each="c : ${contactos}"
+                          th:action="@{/reservas/{id}/participantes/agregar(id=${reserva.idReserva()})}"
+                          method="post" class="m-0">
+                        <input type="hidden" name="idUsuarioParticipante" th:value="${c.idUsuario()}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill d-inline-flex align-items-center gap-2 py-1 px-2">
+                            <span class="avatar-circulo avatar-circulo-sm"
+                                  th:attr="data-avatar-nombre=${c.nombreCompleto()}" aria-hidden="true"></span>
+                            <span class="text-start lh-sm">
+                                <span class="d-block small fw-semibold" th:text="${c.nombreCompleto()}">Nombre</span>
+                                <span class="d-block text-muted" style="font-size: 0.7rem;"
+                                      th:text="'Última vez: ' + ${#temporals.format(c.ultimaVez(), 'dd/MM/yyyy')}">fecha</span>
+                            </span>
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

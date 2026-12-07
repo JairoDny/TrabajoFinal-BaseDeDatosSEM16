@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalle de reserva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <section class="panel-cancha p-4 mb-4" th:attr="data-deporte-acento=${reserva.tipoCancha()}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="deporte-pill" th:attr="data-deporte-badge=${reserva.tipoCancha()}"
+                          th:text="${reserva.tipoCancha()}">DEPORTE</span>
+                    <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(reserva.estado())}"
+                          th:text="${@estadoUtil.textoReserva(reserva.estado())}">Estado</span>
+                </div>
+                <h1 class="h1-cancha mb-1" th:text="'Reserva #' + ${reserva.idReserva()} + ' — ' + ${reserva.cancha()}">Reserva</h1>
+                <div class="marcador marcador-lg tabular">
+                    <span th:text="${#temporals.format(reserva.fecha(), 'dd/MM/yyyy')}">Fecha</span> ·
+                    <span th:text="${#temporals.format(reserva.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(reserva.horaFin(), 'HH:mm')}">Hora</span>
+                </div>
+                <div class="small text-muted mt-1">
+                    Organiza: <strong th:text="${reserva.organizador()}">Organizador</strong>
+                </div>
+            </div>
+
+            <div th:if="${reserva.estado() == 'PENDIENTE_PAGO' and reserva.venceEn() != null}" class="text-md-end">
+                <div class="small text-muted">Plazo máximo de pago</div>
+                <div class="fw-semibold tabular mb-1" th:text="${#temporals.format(reserva.venceEn(), 'dd/MM/yyyy HH:mm')}">--</div>
+                <span id="countdownPago" class="chip-tiempo"
+                      th:attr="data-vence=${#temporals.format(reserva.venceEn(), 'yyyy-MM-dd''T''HH:mm:ss') + '-05:00'}"></span>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${reserva.motivoCancelacion() != null}" class="alert alert-danger mb-4">
+        <strong>Motivo:</strong> <span th:text="${reserva.motivoCancelacion()}">Motivo</span>
+    </div>
+
+    <div class="row g-3 mb-4" th:if="${resumen != null}">
+        <div class="col-md-3 col-6">
+            <div class="panel-cancha p-3 h-100">
+                <div class="small text-muted">Monto total</div>
+                <div class="marcador marcador-lg"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(resumen.montoTotal(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="panel-cancha p-3 h-100">
+                <div class="small text-muted">Cuotas pagadas</div>
+                <div class="marcador marcador-lg"
+                     th:text="${resumen.cuotasPagadas()} + ' de ' + ${resumen.participantes()}">0 de 0</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="panel-cancha p-3 h-100">
+                <div class="small text-muted">Recaudado</div>
+                <div class="marcador marcador-lg" style="color: var(--futbol);"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(resumen.recaudado(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="panel-cancha p-3 h-100">
+                <div class="small text-muted" th:text="${resumen.reembolsoPendiente().signum() > 0 ? 'Reembolso pendiente' : 'Por recaudar'}">Por recaudar</div>
+                <div class="marcador marcador-lg"
+                     th:text="'S/ ' + ${#numbers.formatDecimal(resumen.reembolsoPendiente().signum() > 0 ? resumen.reembolsoPendiente() : resumen.porRecaudar(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alineación de jugadores y barra segmentada -->
+    <div class="panel-cancha p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Alineación y progreso de pagos</h2>
+            <div class="d-flex flex-wrap gap-3 small text-muted">
+                <span><i class="bi bi-circle-fill" style="color: var(--futbol); font-size: 0.65rem;" aria-hidden="true"></i> Pagado</span>
+                <span><i class="bi bi-circle-fill" style="color: var(--amarillo); font-size: 0.65rem;" aria-hidden="true"></i> Pendiente</span>
+            </div>
+        </div>
+
+        <div class="barra-pagos mb-3" th:if="${!#lists.isEmpty(cuotas)}">
+            <div th:each="c : ${cuotas}" class="barra-pagos-segmento"
+                 th:classappend="${c.estadoCuota() == 'PAGADA' ? 'pagada' : (c.estadoCuota() == 'PENDIENTE' ? 'pendiente' : (c.estadoCuota() == 'REEMBOLSO_PENDIENTE' ? 'reembolso' : ''))}"
+                 th:title="${c.participante() + ': ' + @estadoUtil.textoCuota(c.estadoCuota())}"></div>
+        </div>
+
+        <div class="alineacion-grid">
+            <div class="jugador-alineacion" th:each="c : ${cuotas}">
+                <span class="jugador-anillo"
+                      th:classappend="${c.estadoCuota() == 'PAGADA' ? 'anillo-pagada' : (c.estadoCuota() == 'PENDIENTE' ? 'anillo-pendiente' : (c.estadoCuota() == 'REEMBOLSO_PENDIENTE' ? 'anillo-reembolso' : ''))}">
+                    <span th:attr="data-avatar-nombre=${c.participante()}" aria-hidden="true">JG</span>
+                    <span th:if="${c.esOrganizador()}" class="capitan-marca" title="Organizador">C</span>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold" th:text="${c.participante()}">Participante</div>
+                    <div class="text-muted tabular" style="font-size: 0.75rem;"
+                         th:text="${(c.monto() != null ? 'S/ ' + #numbers.formatDecimal(c.monto(), 1, 'NONE', 2, 'POINT') + ' · ' : '') + @estadoUtil.textoCuota(c.estadoCuota())}">
+                        Estado
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-cancha p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Reporte de cuotas por participante</h2>
+            <a th:if="${reserva.estado() == 'BORRADOR' and esOrganizador}"
+               th:href="@{/reservas/{id}/participantes(id=${reserva.idReserva()})}"
+               class="btn btn-primary btn-sm">Editar participantes</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Participante</th>
+                    <th>Cuota</th>
+                    <th>Estado</th>
+                    <th>Fecha de pago</th>
+                    <th>Medio</th>
+                    <th>N° operación</th>
+                    <th>Observación</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${cuotas}">
+                    <td>
+                        <span class="fw-medium" th:text="${c.participante()}">Participante</span>
+                        <span th:if="${c.esOrganizador()}" class="badge bg-info ms-1">Organizador</span>
+                    </td>
+                    <td class="tabular">
+                        <span th:if="${c.monto() != null}"
+                              th:text="'S/ ' + ${#numbers.formatDecimal(c.monto(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</span>
+                        <span th:if="${c.monto() == null}" class="text-muted small">--</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${@estadoUtil.badgeCuota(c.estadoCuota())}"
+                              th:text="${@estadoUtil.textoCuota(c.estadoCuota())}">Pendiente</span>
+                    </td>
+                    <td class="small tabular" th:text="${c.fechaPago() != null ? #temporals.format(c.fechaPago(), 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td class="small" th:text="${c.medioPago() ?: '-'}">-</td>
+                    <td class="small tabular" th:text="${c.numeroOperacion() ?: '-'}">-</td>
+                    <td class="small text-muted" th:text="${c.pagadoPor() != null ? 'Pagado por ' + c.pagadoPor() : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4" th:if="${esOrganizador and (reserva.estado() == 'BORRADOR' or reserva.estado() == 'PENDIENTE_PAGO' or reserva.estado() == 'CONFIRMADA')}">
+        <div class="col-md-6"
+             th:if="${reserva.estado() == 'PENDIENTE_PAGO' and resumen != null and resumen.cuotasPendientes() > 0}">
+            <div class="panel-cancha p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h4 mb-0">Pagar lo restante</h2>
+                    <button class="btn btn-primary btn-sm" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#panelPagarRestante"
+                            aria-expanded="false" aria-controls="panelPagarRestante">
+                        Abrir formulario
+                    </button>
+                </div>
+                <p class="small text-muted mb-3">
+                    Como organizador puedes esperar a que paguen todos o cubrir las
+                    <strong th:text="${resumen.cuotasPendientes()}">0</strong> cuota(s) faltante(s) por
+                    <strong class="tabular" th:text="'S/ ' + ${#numbers.formatDecimal(resumen.porRecaudar(), 1, 'NONE', 2, 'POINT')}">S/ 0.00</strong>.
+                </p>
+
+                <div class="collapse show" id="panelPagarRestante">
+                    <form th:action="@{/reservas/{id}/pagar-restante(id=${reserva.idReserva()})}" method="post" class="row g-2">
+                        <div class="col-md-5">
+                            <label for="medioPagoRestante" class="form-label small mb-1">Medio de pago</label>
+                            <select id="medioPagoRestante" name="idMedioPago" class="form-select form-select-sm" required>
+                                <option th:each="m : ${mediosPago}" th:value="${m.idMedioPago()}" th:text="${m.nombre()}">YAPE</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label for="opRestante" class="form-label small mb-1">N° de operación</label>
+                            <input id="opRestante" type="text" name="numeroOperacion" class="form-control form-control-sm"
+                                   placeholder="Ej. YAPE-123456" pattern="[A-Za-z0-9-]{6,20}" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-text mb-2">Pago simulado: no se conecta a ningún banco. (6 a 20 caracteres alfanuméricos o guion)</div>
+                            <button type="submit" class="btn btn-primary btn-sm">Pagar lo restante</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="panel-cancha p-4 h-100">
+                <h2 class="h4 text-danger mb-2">Cancelar reserva</h2>
+                <p class="small text-muted mb-3">
+                    Si cancelas la reserva, las cuotas pagadas pasarán a estado <strong>Reembolso pendiente</strong> (simulado).
+                </p>
+
+                <button type="button" class="btn btn-outline-danger btn-sm d-none"
+                        data-confirm-abrir="panelConfirmarCancelar">
+                    Cancelar reserva
+                </button>
+
+                <div id="panelConfirmarCancelar" data-confirm-panel class="border border-danger rounded p-3 bg-light">
+                    <form th:action="@{/reservas/{id}/cancelar(id=${reserva.idReserva()})}" method="post" class="row g-2">
+                        <div class="col-12">
+                            <label for="motivoCancelacion" class="form-label small mb-1">Motivo (opcional)</label>
+                            <input id="motivoCancelacion" type="text" name="motivo" maxlength="200"
+                                   class="form-control form-control-sm"
+                                   placeholder="Ej. No completamos jugadores">
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+                            <button type="submit" class="btn btn-danger btn-sm">Confirmar cancelación</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    data-confirm-cerrar="panelConfirmarCancelar">No cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a th:href="@{/reservas}" class="btn btn-outline-secondary">Volver a mis reservas</a>
+        <a th:if="${reserva.estado() == 'PENDIENTE_PAGO'}" th:href="@{/pagos}" class="btn btn-primary">Ir a pagar mi cuota</a>
+        <a th:if="${reserva.estado() == 'FINALIZADA'}" th:href="@{/reservas/{id}/resena(id=${reserva.idReserva()})}"
+           class="btn btn-outline-primary">Calificar cancha</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

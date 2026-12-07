@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notificaciones')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h1-cancha mb-0">Notificaciones</h1>
+        <form th:action="@{/notificaciones/leer-todas}" method="post"
+              th:if="${notificacionesSinLeer != null and notificacionesSinLeer > 0}">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Marcar todas como leídas</button>
+        </form>
+    </div>
+
+    <div class="panel-cancha p-3 p-md-4">
+        <div th:if="${#lists.isEmpty(notificaciones)}" class="estado-vacio">
+            <p class="small text-muted mb-0">No tienes notificaciones registradas.</p>
+        </div>
+
+        <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(notificaciones)}">
+            <div class="list-group-item py-3 px-2"
+                 th:each="n : ${notificaciones}"
+                 th:style="${!n.leida()} ? 'border-left: 4px solid var(--amarillo); background-color: #FFFDF5;' : ''">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="avatar-circulo avatar-circulo-sm"
+                              th:style="${!n.leida()} ? 'background-color: var(--amarillo); color: var(--amarillo-texto);' : 'background-color: #E6ECF2; color: var(--tinta);'"
+                              aria-hidden="true">
+                            <i class="bi"
+                               th:classappend="${n.tipo() == 'INVITACION_PAGO' ? 'bi-envelope-exclamation' :
+                                                (n.tipo() == 'PAGO_RECIBIDO' ? 'bi-cash-stack' :
+                                                (n.tipo() == 'RECORDATORIO' ? 'bi-alarm' :
+                                                (n.tipo() == 'RESERVA_CONFIRMADA' ? 'bi-check-circle' :
+                                                (n.tipo() == 'RESERVA_CANCELADA' ? 'bi-x-circle' : 'bi-star'))))}"></i>
+                        </span>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge"
+                                      th:classappend="${!n.leida() ? 'bg-primary' : 'bg-secondary'}"
+                                      th:text="${n.tipo()}">TIPO</span>
+                                <span class="small text-muted tabular"
+                                      th:text="${#temporals.format(n.fecha(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                                <span th:if="${!n.leida()}" class="badge bg-warning">Nueva</span>
+                            </div>
+                            <p class="mb-1 texto-medida" th:text="${n.mensaje()}">Mensaje</p>
+                            <a th:if="${n.idReserva() != null}"
+                               th:href="@{/reservas/{id}(id=${n.idReserva()})}"
+                               class="small fw-semibold text-decoration-none">Ver reserva #<span th:text="${n.idReserva()}">1</span></a>
+                        </div>
+                    </div>
+                    <form th:if="${!n.leida()}"
+                          th:action="@{/notificaciones/{id}/leer(id=${n.idNotificacion()})}" method="post">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Marcar leída</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Matrículas de alumnos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h1-cancha mb-1">Matrículas del semestre vigente</h1>
+            <div class="small text-muted tabular" th:if="${semestre != null}">
+                Semestre actual: <strong th:text="${semestre.codigo()}">2026-2</strong>
+                (<span th:text="${#temporals.format(semestre.fechaInicio(), 'dd/MM/yyyy')}"></span> al
+                <span th:text="${#temporals.format(semestre.fechaFin(), 'dd/MM/yyyy')}"></span>)
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${semestre == null}" class="alert alert-warning">
+        No se encontró un semestre vigente para la fecha actual en la tabla <code>semestre</code>.
+    </div>
+
+    <div class="panel-cancha p-3 p-md-4" th:if="${semestre != null}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Alumno</th>
+                    <th>Correo</th>
+                    <th>Estado matrícula</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${alumnos}">
+                    <td class="fw-semibold tabular" th:text="${a.codigoInstitucional()}">A2026001</td>
+                    <td th:text="${a.nombreCompleto()}">Ramos Quispe, Lucía</td>
+                    <td class="small text-muted" th:text="${a.email()}">correo</td>
+                    <td>
+                        <span th:if="${a.estadoMatricula() == 'ACTIVA'}" class="badge bg-success">Activa</span>
+                        <span th:if="${a.estadoMatricula() == 'RETIRADA'}" class="badge bg-danger">Retirada</span>
+                        <span th:if="${a.estadoMatricula() == null}" class="badge bg-secondary">Sin matrícula</span>
+                    </td>
+                    <td class="small tabular" th:text="${a.fechaMatricula() != null ? #temporals.format(a.fechaMatricula(), 'dd/MM/yyyy') : '-'}">-</td>
+                    <td class="text-end">
+                        <form th:if="${a.estadoMatricula() != 'ACTIVA'}"
+                              th:action="@{/admin/alumnos/{id}/matricula(id=${a.idUsuario()})}" method="post" class="d-inline">
+                            <input type="hidden" name="estado" value="ACTIVA">
+                            <button type="submit" class="btn btn-success btn-sm">Activar matrícula</button>
+                        </form>
+                        <form th:if="${a.estadoMatricula() == 'ACTIVA'}"
+                              th:action="@{/admin/alumnos/{id}/matricula(id=${a.idUsuario()})}" method="post" class="d-inline">
+                            <input type="hidden" name="estado" value="RETIRADA">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Retirar matrícula</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

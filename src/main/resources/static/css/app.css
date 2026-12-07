@@ -1,0 +1,847 @@
+:root {
+    --azul-noche: #102A43;
+    --azul-noche-hover: #0B1E30;
+    --amarillo: #FFC933;
+    --amarillo-texto: #241A00;
+    --rojo: #D64545;
+    --tiza: #F3F6F2;
+    --tinta: #14202B;
+    --tinta-suave: #4B5B6B;
+    --gris-linea: #D5DCE3;
+    --superficie: #FFFFFF;
+    --futbol: #2F8F4E;
+    --basquet: #E08A1E;
+    --basquet-texto: #2A1700;
+    --voley: #2B6CB0;
+    --fronton: #14808C;
+    --pingpong: #5B5FC7;
+    --hero-imagen: none;
+
+    /* Sobrescritura de Bootstrap 5 */
+    --bs-primary: #102A43;
+    --bs-primary-rgb: 16, 42, 67;
+    --bs-secondary: #52606D;
+    --bs-success: #2F8F4E;
+    --bs-warning: #FFC933;
+    --bs-danger: #D64545;
+    --bs-info: #14808C;
+    --bs-body-bg: #F3F6F2;
+    --bs-body-color: #14202B;
+    --bs-border-color: #D5DCE3;
+    --bs-link-color: #102A43;
+    --bs-link-hover-color: #0B1E30;
+    --bs-font-sans-serif: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --bs-border-radius: 0.5rem;
+    --bs-border-radius-lg: 0.75rem;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--tiza);
+    color: var(--tinta);
+    font-family: var(--bs-font-sans-serif);
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+}
+
+main {
+    flex: 1;
+}
+
+/* Tipografía de marcador */
+h1, h2, h3, .titulo-cancha, .marcador {
+    font-family: 'Barlow Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--azul-noche);
+}
+
+h1, .h1-cancha {
+    font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+    line-height: 1.1;
+}
+
+h2, .h2-cancha {
+    font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+    line-height: 1.15;
+}
+
+.marcador {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+}
+
+.marcador-xl {
+    font-size: 2.5rem;
+}
+
+.marcador-lg {
+    font-size: 1.75rem;
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.texto-medida {
+    max-width: 70ch;
+}
+
+/* Foco de teclado visible (AA) */
+:focus-visible {
+    outline: 3px solid var(--amarillo);
+    outline-offset: 2px;
+}
+
+/* Botones y formularios */
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn-sm {
+    min-height: 36px;
+}
+
+@media (max-width: 767.98px) {
+    .btn, .btn-sm {
+        min-height: 40px;
+    }
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--azul-noche);
+    --bs-btn-border-color: var(--azul-noche);
+    --bs-btn-hover-bg: var(--azul-noche-hover);
+    --bs-btn-hover-border-color: var(--azul-noche-hover);
+    --bs-btn-active-bg: var(--azul-noche-hover);
+    --bs-btn-active-border-color: var(--azul-noche-hover);
+    --bs-btn-disabled-bg: #7B8A99;
+    --bs-btn-disabled-border-color: #7B8A99;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--azul-noche);
+    --bs-btn-border-color: var(--azul-noche);
+    --bs-btn-hover-bg: var(--azul-noche);
+    --bs-btn-hover-border-color: var(--azul-noche);
+    --bs-btn-hover-color: #FFFFFF;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--futbol);
+    --bs-btn-border-color: var(--futbol);
+    --bs-btn-hover-bg: #25733E;
+    --bs-btn-hover-border-color: #25733E;
+}
+
+.btn-danger, .btn-outline-danger {
+    --bs-btn-color: var(--rojo);
+    --bs-btn-border-color: var(--rojo);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--rojo);
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-hover-bg: #B83535;
+    --bs-btn-hover-border-color: #B83535;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: var(--gris-linea);
+    color: var(--tinta);
+    min-height: 40px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--azul-noche);
+    box-shadow: 0 0 0 3px rgba(255, 201, 51, 0.45);
+}
+
+/* Tarjetas: líneas pintadas en vez de sombras difusas */
+.card,
+.panel-cancha {
+    background-color: var(--superficie);
+    border: 1px solid var(--gris-linea);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.panel-acento-futbol { border-top: 4px solid var(--futbol); }
+.panel-acento-basquet { border-top: 4px solid var(--basquet); }
+.panel-acento-voley { border-top: 4px solid var(--voley); }
+.panel-acento-fronton { border-top: 4px solid var(--fronton); }
+.panel-acento-pingpong { border-top: 4px solid var(--pingpong); }
+
+/* Barra superior clara */
+.navbar-cancha {
+    background-color: var(--superficie);
+    border-bottom: 1px solid var(--gris-linea);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+.navbar-cancha .navbar-brand {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--azul-noche);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.navbar-cancha .navbar-brand:hover {
+    color: var(--azul-noche);
+}
+
+.nav-cancha .nav-link {
+    color: var(--tinta-suave);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    border-radius: 9999px;
+    padding: 0.42rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nav-cancha .nav-link:hover {
+    background-color: var(--tiza);
+    color: var(--azul-noche);
+}
+
+.nav-cancha .nav-link.activo {
+    background-color: var(--azul-noche);
+    color: #FFFFFF;
+}
+
+.badge-campana {
+    background-color: var(--amarillo);
+    color: var(--amarillo-texto);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 9999px;
+    font-variant-numeric: tabular-nums;
+}
+
+.usuario-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+    border: 1px solid var(--gris-linea);
+    border-radius: 9999px;
+    background-color: var(--tiza);
+}
+
+.avatar-circulo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--azul-noche);
+    color: #FFFFFF;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-circulo-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+}
+
+/* Cabecera / Hero con líneas de cancha */
+.hero {
+    position: relative;
+    background-color: var(--azul-noche);
+    background-image: var(--hero-imagen);
+    background-size: cover;
+    background-position: center;
+    color: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--azul-noche);
+}
+
+.hero h1, .hero h2, .hero .marcador {
+    color: #FFFFFF;
+}
+
+.hero-lineas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.16;
+}
+
+.hero-contenido {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-animado .linea-animada {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: dibujarCancha 1.2s ease-out forwards;
+}
+
+@keyframes dibujarCancha {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Tarjetas de árbitro para insignias de estado (compatibles con EstadoReservaUtil) */
+.badge.estado-badge,
+.table .badge,
+.badge.bg-warning,
+.badge.bg-success,
+.badge.bg-danger,
+.badge.bg-primary,
+.badge.bg-dark,
+.badge.bg-secondary,
+.badge.bg-info {
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding: 0.35em 0.65em;
+    letter-spacing: 0.01em;
+}
+
+.badge.bg-warning {
+    background-color: var(--amarillo) !important;
+    color: var(--amarillo-texto) !important;
+    border: 1px solid #E5B01D;
+}
+
+.badge.bg-success {
+    background-color: var(--futbol) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-danger {
+    background-color: var(--rojo) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-primary {
+    background-color: var(--azul-noche) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-dark {
+    background-color: #52606D !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-secondary {
+    background-color: #E6ECF2 !important;
+    color: var(--tinta) !important;
+    border: 1px solid var(--gris-linea);
+}
+
+.badge.bg-info {
+    background-color: #E0F2F4 !important;
+    color: #0D555E !important;
+    border: 1px solid #B5DFE4;
+}
+
+/* Colores por deporte */
+.deporte-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.deporte-futbol { background-color: #E6F4EB; color: #1E6335; border: 1px solid #BBE2C8; }
+.deporte-basquet { background-color: #FDF1E2; color: var(--basquet-texto); border: 1px solid #F4CE9E; }
+.deporte-voley { background-color: #E6EFFA; color: #1B4B80; border: 1px solid #BDD5F0; }
+.deporte-fronton { background-color: #E3F3F5; color: #0E5A63; border: 1px solid #B2DDE2; }
+.deporte-pingpong { background-color: #ECECFB; color: #3D409A; border: 1px solid #C9CBF2; }
+
+/* Toasts progresivos */
+.toast-contenedor {
+    position: relative;
+}
+
+.toast-contenedor.toast-flotante {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1080;
+    width: min(400px, calc(100vw - 2rem));
+    margin-top: 0 !important;
+    padding: 0 !important;
+}
+
+.toast-contenedor.toast-flotante .alert {
+    box-shadow: 0 10px 25px rgba(16, 42, 67, 0.14);
+    border-radius: 10px;
+    border-width: 1px;
+    margin-bottom: 0.6rem;
+}
+
+.alert-success {
+    background-color: #EEF7F1;
+    border-color: #BBE2C8;
+    color: #19512C;
+}
+
+.alert-danger {
+    background-color: #FDF0F0;
+    border-color: #F2BDBD;
+    color: #8E2424;
+}
+
+.alert-warning {
+    background-color: #FFF9E6;
+    border-color: #F2D679;
+    color: var(--amarillo-texto);
+}
+
+.alert-info {
+    background-color: #EEF6F7;
+    border-color: #BEE0E4;
+    color: #0E555E;
+}
+
+/* Cuenta regresiva */
+.chip-tiempo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background-color: #E6F4EB;
+    color: #1E6335;
+    border: 1px solid #BBE2C8;
+}
+
+.chip-tiempo.tiempo-alerta {
+    background-color: var(--amarillo);
+    color: var(--amarillo-texto);
+    border-color: #E5B01D;
+}
+
+.chip-tiempo.tiempo-critico {
+    background-color: var(--rojo);
+    color: #FFFFFF;
+    border-color: #B83535;
+}
+
+/* Alineación de jugadores */
+.alineacion-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.jugador-alineacion {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--tiza);
+    border: 1px solid var(--gris-linea);
+    border-radius: 9999px;
+}
+
+.jugador-anillo {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--azul-noche);
+    color: #FFFFFF;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 3px solid var(--gris-linea);
+}
+
+.jugador-anillo.anillo-pagada {
+    border-color: var(--futbol);
+}
+
+.jugador-anillo.anillo-pendiente {
+    border-color: var(--amarillo);
+}
+
+.jugador-anillo.anillo-reembolso {
+    border-color: var(--fronton);
+}
+
+.capitan-marca {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background-color: var(--amarillo);
+    color: var(--amarillo-texto);
+    border: 1px solid #FFFFFF;
+    font-family: 'Figtree', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Barra segmentada de pagos */
+.barra-pagos {
+    display: flex;
+    gap: 4px;
+    height: 10px;
+    width: 100%;
+}
+
+.barra-pagos-segmento {
+    flex: 1;
+    border-radius: 9999px;
+    background-color: #E2E8F0;
+}
+
+.barra-pagos-segmento.pagada {
+    background-color: var(--futbol);
+}
+
+.barra-pagos-segmento.pendiente {
+    background-color: var(--amarillo);
+}
+
+.barra-pagos-segmento.reembolso {
+    background-color: var(--fronton);
+}
+
+/* Selector visual de deporte, cancha y tira de horas (/reservas/nueva) */
+.deporte-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 0.65rem;
+}
+
+.deporte-card {
+    border: 1.5px solid var(--gris-linea);
+    border-radius: 10px;
+    background-color: var(--superficie);
+    padding: 0.75rem 0.7rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 44px;
+}
+
+.deporte-card:hover {
+    border-color: var(--azul-noche);
+}
+
+.deporte-card.activo {
+    border-width: 2px;
+    border-color: var(--deporte-color, var(--azul-noche));
+    background-color: var(--deporte-fondo, #EEF4FA);
+}
+
+.cancha-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.cancha-chip {
+    border: 1.5px solid var(--gris-linea);
+    background-color: var(--superficie);
+    color: var(--tinta);
+    border-radius: 10px;
+    padding: 0.55rem 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cancha-chip.activo {
+    border-color: var(--deporte-color, var(--azul-noche));
+    background-color: var(--deporte-fondo, #EEF4FA);
+    font-weight: 600;
+}
+
+.tira-horas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 0.45rem;
+}
+
+.hora-slot {
+    border: 1px solid var(--gris-linea);
+    border-radius: 8px;
+    background-color: var(--superficie);
+    color: var(--tinta);
+    padding: 0.45rem 0.35rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    min-height: 42px;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.hora-slot:hover:not(:disabled) {
+    border-color: var(--azul-noche);
+}
+
+.hora-slot.seleccionado {
+    background-color: var(--deporte-color, var(--azul-noche));
+    border-color: var(--deporte-color, var(--azul-noche));
+    color: var(--deporte-texto, #FFFFFF);
+}
+
+.hora-slot:disabled,
+.hora-slot.ocupado {
+    background-color: #EDF1F5;
+    color: #82909E;
+    text-decoration: line-through;
+    cursor: not-allowed;
+    border-color: #E2E8F0;
+}
+
+.hora-slot.ocupado-reserva {
+    background-color: #FBEAEA;
+    color: #9B2C2C;
+    border-color: #F2C6C6;
+}
+
+.slot-ocupado {
+    background-color: #FDF0F0;
+    color: #8E2424;
+    border: 1px solid #F2BDBD;
+}
+
+/* Medidor de participantes */
+.medidor-track {
+    position: relative;
+    height: 12px;
+    border-radius: 9999px;
+    background-color: #E2E8F0;
+    overflow: hidden;
+}
+
+.medidor-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 200ms ease, background-color 200ms ease;
+}
+
+.medidor-fill.bajo { background-color: var(--amarillo); }
+.medidor-fill.ok { background-color: var(--futbol); }
+
+/* Medios de pago tipo tarjeta de selección */
+.medio-pago-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.medio-pago-opcion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.medio-pago-opcion label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
+    border: 1.5px solid var(--gris-linea);
+    border-radius: 8px;
+    background-color: var(--superficie);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    min-height: 40px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.medio-pago-opcion input:checked + label {
+    border-color: var(--azul-noche);
+    background-color: var(--azul-noche);
+    color: #FFFFFF;
+}
+
+.medio-pago-opcion input:focus-visible + label {
+    outline: 3px solid var(--amarillo);
+    outline-offset: 2px;
+}
+
+/* Barra proporcional de estados en /admin */
+.barra-estados-admin {
+    display: flex;
+    height: 18px;
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: #E2E8F0;
+    gap: 2px;
+}
+
+.barra-estado-seg {
+    height: 100%;
+    min-width: 8px;
+}
+
+.seg-BORRADOR { background-color: #9AA5B1; }
+.seg-PENDIENTE_PAGO { background-color: var(--amarillo); }
+.seg-CONFIRMADA { background-color: var(--futbol); }
+.seg-FINALIZADA { background-color: var(--azul-noche); }
+.seg-CANCELADA { background-color: var(--rojo); }
+.seg-EXPIRADA { background-color: #52606D; }
+
+/* Tablas sobrias */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--gris-linea);
+}
+
+.table thead th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tinta-suave);
+    border-bottom-width: 1px;
+    background-color: #F8FAF7;
+}
+
+/* Estrellas CSS sin imágenes */
+.star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.3rem;
+}
+
+.star-rating input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.star-rating label {
+    font-size: 2.35rem;
+    color: #CBD5E1;
+    cursor: pointer;
+    line-height: 1;
+    user-select: none;
+    transition: color 150ms ease, transform 150ms ease;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: var(--amarillo);
+}
+
+.star-rating label:hover {
+    transform: scale(1.08);
+}
+
+.stars-readonly {
+    color: #D99B00;
+    letter-spacing: 0.08em;
+}
+
+/* Lista compacta de usuarios demo en /login */
+.demo-lista-scroll {
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.demo-fila {
+    border: 1px solid var(--gris-linea);
+    border-radius: 10px;
+    background-color: var(--superficie);
+    padding: 0.6rem 0.8rem;
+    transition: border-color 150ms ease;
+}
+
+.demo-fila:hover {
+    border-color: var(--azul-noche);
+}
+
+.estado-vacio {
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px dashed var(--gris-linea);
+    border-radius: 10px;
+    background-color: #FAFBF9;
+}
+
+/* Dropdown / menú flotante con sombra sutil */
+.dropdown-menu,
+.navbar-collapse.show {
+    box-shadow: 0 8px 20px rgba(16, 42, 67, 0.08);
+}
+
+@media (max-width: 991.98px) {
+    .navbar-collapse.show,
+    .navbar-collapse.collapsing {
+        padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .hero-animado .linea-animada {
+        stroke-dashoffset: 0;
+    }
+}

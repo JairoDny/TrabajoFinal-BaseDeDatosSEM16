@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis reservas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h1-cancha mb-0">Mis reservas</h1>
+        <a th:href="@{/reservas/nueva}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+            <span>Nueva reserva</span>
+        </a>
+    </div>
+
+    <div class="panel-cancha p-3 p-md-4">
+        <div th:if="${#lists.isEmpty(reservas)}" class="estado-vacio">
+            <p class="text-muted mb-3">Todavía no participas en ninguna reserva.</p>
+            <a th:href="@{/reservas/nueva}" class="btn btn-primary btn-sm">Reserva tu primera cancha</a>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(reservas)}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cancha</th>
+                    <th>Fecha y horario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Mi cuota</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reservas}">
+                    <td class="tabular text-muted" th:text="${r.idReserva()}">1</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${r.cancha()}">Cancha</div>
+                        <span class="deporte-pill mt-1" th:attr="data-deporte-badge=${r.tipoCancha()}"
+                              th:text="${r.tipoCancha()}">Deporte</span>
+                    </td>
+                    <td class="tabular">
+                        <div class="fw-medium" th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy')}">01/01/2026</div>
+                        <div class="small text-muted"
+                             th:text="${#temporals.format(r.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(r.horaFin(), 'HH:mm')}">
+                            10:00 - 11:00
+                        </div>
+                    </td>
+                    <td>
+                        <span th:if="${r.esOrganizador()}" class="badge bg-info">Organizador</span>
+                        <span th:unless="${r.esOrganizador()}" class="badge bg-secondary">Invitado</span>
+                    </td>
+                    <td>
+                        <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(r.estado())}"
+                              th:text="${@estadoUtil.textoReserva(r.estado())}">Estado</span>
+                    </td>
+                    <td class="tabular fw-semibold">
+                        <span th:if="${r.miCuota() != null}"
+                              th:text="'S/ ' + ${#numbers.formatDecimal(r.miCuota(), 1, 'NONE', 2, 'POINT')}">S/ 10.00</span>
+                        <span th:if="${r.miCuota() == null}" class="text-muted small fw-normal">Por calcular</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:if="${r.estado() == 'BORRADOR' and r.esOrganizador()}"
+                           th:href="@{/reservas/{id}/participantes(id=${r.idReserva()})}"
+                           class="btn btn-outline-primary btn-sm">Armar lista</a>
+                        <a th:unless="${r.estado() == 'BORRADOR' and r.esOrganizador()}"
+                           th:href="@{/reservas/{id}(id=${r.idReserva()})}"
+                           class="btn btn-outline-secondary btn-sm">Ver detalle</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

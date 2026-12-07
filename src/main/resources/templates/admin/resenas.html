@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reseñas de canchas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <h1 class="h1-cancha mb-3">Reseñas y calificaciones</h1>
+
+    <div class="panel-cancha p-4 mb-4">
+        <h2 class="h4 mb-3">Promedio por cancha</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Cancha</th>
+                    <th>Deporte</th>
+                    <th>Promedio</th>
+                    <th>Total reseñas</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${calificaciones}">
+                    <td class="fw-semibold" th:text="${c.cancha()}">Cancha</td>
+                    <td>
+                        <span class="deporte-pill" th:attr="data-deporte-badge=${c.tipoCancha()}"
+                              th:text="${c.tipoCancha()}">Deporte</span>
+                    </td>
+                    <td>
+                        <span th:if="${c.promedio() != null}" class="marcador tabular">
+                            <span class="stars-readonly">★</span>
+                            <span th:text="${c.promedio()} + ' / 5.0'">5.0</span>
+                        </span>
+                        <span th:if="${c.promedio() == null}" class="text-muted small">Sin calificaciones</span>
+                    </td>
+                    <td class="tabular" th:text="${c.totalResenas()}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-cancha p-4">
+        <h2 class="h4 mb-3">Comentarios recientes</h2>
+        <div th:if="${#lists.isEmpty(resenas)}" class="estado-vacio small text-muted">No hay reseñas registradas.</div>
+        <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(resenas)}">
+            <div class="list-group-item px-0" th:each="r : ${resenas}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <div>
+                        <strong th:text="${r.cancha()}">Cancha</strong>
+                        <span class="small text-muted ms-2 tabular"
+                              th:text="'Reserva #' + ${r.idReserva()} + ' (' + ${#temporals.format(r.fechaReserva(), 'dd/MM/yyyy')} + ')'">Reserva</span>
+                    </div>
+                    <span class="small text-muted tabular" th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="stars-readonly">
+                        <span th:each="i : ${#numbers.sequence(1, 5)}"
+                              th:text="${i <= r.puntuacion() ? '★' : '☆'}">★</span>
+                    </span>
+                    <span class="small fw-semibold" th:text="${r.autor()}">Autor</span>
+                </div>
+                <p class="small mb-0 text-secondary texto-medida" th:text="${r.comentario() ?: 'Sin comentario.'}">Comentario</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

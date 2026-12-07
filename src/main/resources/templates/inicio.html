@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <section class="hero hero-animado p-4 mb-4">
+        <svg class="hero-lineas" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="linea-animada" x="18" y="16" width="864" height="168" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <line class="linea-animada" x1="450" y1="16" x2="450" y2="184" stroke="#FFFFFF" stroke-width="2"/>
+            <circle class="linea-animada" cx="450" cy="100" r="52" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <rect class="linea-animada" x="18" y="54" width="76" height="92" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <rect class="linea-animada" x="806" y="54" width="76" height="92" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+        <div class="hero-contenido d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h1-cancha mb-1">
+                    Bienvenido(a), <span sec:authentication="principal.nombreCompleto">Usuario</span>
+                </h1>
+                <div class="small opacity-75">
+                    <span sec:authentication="principal.rol">ALUMNO</span> · Código
+                    <span class="tabular" sec:authentication="principal.codigoInstitucional">A2026001</span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/reservas/nueva}" class="btn btn-warning text-dark border-0"
+                   style="background-color: var(--amarillo); color: var(--amarillo-texto);">
+                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                    <span>Nueva reserva</span>
+                </a>
+                <a th:href="@{/pagos}" class="btn btn-outline-light">
+                    <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                    <span>Mis cuotas</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${esAlumno and !matriculaVigente}" class="alert alert-warning mb-4 d-flex align-items-start gap-2">
+        <i class="bi bi-exclamation-circle-fill mt-1" aria-hidden="true"></i>
+        <div>
+            <strong>Sin matrícula vigente en el semestre actual:</strong>
+            puedes participar como invitado y pagar tus cuotas, pero no podrás organizar reservas nuevas hasta que el administrador active tu matrícula.
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Próximas reservas</h2>
+                    <a th:href="@{/reservas}" class="small fw-semibold text-decoration-none">Ver todas</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(proximasReservas)}" class="estado-vacio">
+                    <p class="small text-muted mb-3">Aún no tienes reservas próximas.</p>
+                    <a th:href="@{/reservas/nueva}" class="btn btn-primary btn-sm">Reserva tu primera cancha</a>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(proximasReservas)}" class="d-flex flex-column gap-3">
+                    <a th:each="r, iter : ${proximasReservas}"
+                       th:href="@{${r.estado() == 'BORRADOR' and r.esOrganizador() ? '/reservas/' + r.idReserva() + '/participantes' : '/reservas/' + r.idReserva()}}"
+                       th:attr="data-deporte-acento=${iter.first ? r.tipoCancha() : null}"
+                       class="panel-cancha p-3 text-decoration-none text-dark d-block">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="deporte-pill" th:attr="data-deporte-badge=${r.tipoCancha()}"
+                                      th:text="${r.tipoCancha()}">DEPORTE</span>
+                                <strong th:text="${r.cancha()}">Cancha</strong>
+                            </div>
+                            <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(r.estado())}"
+                                  th:text="${@estadoUtil.textoReserva(r.estado())}">Estado</span>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                            <div>
+                                <div th:class="${iter.first ? 'marcador marcador-lg' : 'fw-semibold tabular'}">
+                                    <span th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy')}">01/01/2026</span> ·
+                                    <span th:text="${#temporals.format(r.horaInicio(), 'HH:mm')} + ' - ' + ${#temporals.format(r.horaFin(), 'HH:mm')}">16:00 - 18:00</span>
+                                </div>
+                                <div class="small text-muted" th:text="${r.esOrganizador() ? 'Organizas tú' : 'Participas como invitado'}">Rol</div>
+                            </div>
+                            <span th:if="${r.estado() == 'PENDIENTE_PAGO' and r.venceEn() != null}"
+                                  class="chip-tiempo"
+                                  th:attr="data-vence=${#temporals.format(r.venceEn(), 'yyyy-MM-dd''T''HH:mm:ss') + '-05:00'}">
+                                En plazo
+                            </span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel-cancha p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Cuotas por pagar</h2>
+                    <a th:href="@{/pagos}" class="small fw-semibold text-decoration-none">Ir a pagar</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(cuotasPendientes)}" class="estado-vacio">
+                    <p class="small text-muted mb-0">No tienes cuotas pendientes por pagar.</p>
+                </div>
+
+                <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(cuotasPendientes)}">
+                    <div class="border rounded p-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                         th:each="c : ${cuotasPendientes}">
+                        <div>
+                            <div class="fw-semibold" th:text="${c.cancha() + ' · ' + #temporals.format(c.fecha(), 'dd/MM/yyyy')}">Cancha</div>
+                            <div class="small text-muted tabular">
+                                Plazo: <strong th:text="${#temporals.format(c.venceEn(), 'dd/MM/yyyy HH:mm')}">--</strong>
+                            </div>
+                            <span th:if="${c.venceEn() != null}" class="chip-tiempo mt-1"
+                                  th:attr="data-vence=${#temporals.format(c.venceEn(), 'yyyy-MM-dd''T''HH:mm:ss') + '-05:00'}"></span>
+                        </div>
+                        <div class="text-end">
+                            <div class="marcador marcador-lg"
+                                 th:text="'S/ ' + ${#numbers.formatDecimal(c.monto(), 1, 'NONE', 2, 'POINT')}">S/ 16.60</div>
+                            <a th:href="@{/pagos}" class="btn btn-success btn-sm mt-1">Pagar cuota</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="panel-cancha p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0 d-flex align-items-center gap-2">
+                        <span>Notificaciones sin leer</span>
+                        <span class="badge-campana" th:text="${notificacionesSinLeer}">0</span>
+                    </h2>
+                    <a th:href="@{/notificaciones}" class="small fw-semibold text-decoration-none">Ver todas</a>
+                </div>
+                <div th:if="${#lists.isEmpty(notificacionesRecientes)}" class="estado-vacio">
+                    <p class="small text-muted mb-0">Estás al día con tus notificaciones.</p>
+                </div>
+                <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(notificacionesRecientes)}">
+                    <div class="list-group-item px-0 d-flex align-items-start gap-2" th:each="n : ${notificacionesRecientes}">
+                        <i class="bi bi-circle-fill mt-1" style="font-size: 0.5rem; color: var(--amarillo);" aria-hidden="true"></i>
+                        <div>
+                            <div class="small text-muted tabular" th:text="${#temporals.format(n.fecha(), 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                            <div class="small" th:text="${n.mensaje()}">Mensaje</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="panel-cancha p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Últimas 5 reservas (historial)</h2>
+                    <a th:href="@{/reservas}" class="small fw-semibold text-decoration-none">Historial completo</a>
+                </div>
+                <div th:if="${#lists.isEmpty(historial)}" class="estado-vacio">
+                    <p class="small text-muted mb-0">Aún no tienes reservas finalizadas o cerradas en tu historial.</p>
+                </div>
+                <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(historial)}">
+                    <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                         th:each="h : ${historial}">
+                        <div>
+                            <a th:href="@{/reservas/{id}(id=${h.idReserva()})}" class="fw-semibold text-decoration-none"
+                               th:text="${h.cancha()}">Cancha</a>
+                            <div class="small text-muted tabular"
+                                 th:text="${#temporals.format(h.fecha(), 'dd/MM/yyyy')} + ' · ' + ${#temporals.format(h.horaInicio(), 'HH:mm')}">
+                                01/01/2026
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeReserva(h.estado())}"
+                                  th:text="${@estadoUtil.textoReserva(h.estado())}">Finalizada</span>
+                            <span th:if="${h.miPuntuacion() != null}" class="stars-readonly small" aria-label="Calificación registrada">
+                                <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                      th:text="${i <= h.miPuntuacion() ? '★' : '☆'}">★</span>
+                            </span>
+                            <a th:if="${h.miPuntuacion() == null and h.estado() == 'FINALIZADA' and h.estadoCuota() == 'PAGADA'}"
+                               th:href="@{/reservas/{id}/resena(id=${h.idReserva()})}"
+                               class="btn btn-outline-primary btn-sm">Calificar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

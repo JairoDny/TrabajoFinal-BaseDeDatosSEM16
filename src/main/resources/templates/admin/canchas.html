@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gestión de canchas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <h1 class="h1-cancha mb-3">Gestión de canchas</h1>
+
+    <div class="panel-cancha p-3 p-md-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Cancha</th>
+                    <th>Deporte</th>
+                    <th>Ubicación</th>
+                    <th>Tarifa</th>
+                    <th>Estado actual</th>
+                    <th>Cambiar estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${canchas}">
+                    <td class="fw-semibold" th:text="${c.nombre()}">Fútbol 1</td>
+                    <td>
+                        <span class="deporte-pill" th:attr="data-deporte-badge=${c.tipoCancha()}"
+                              th:text="${c.tipoCancha()}">FUTBOL</span>
+                    </td>
+                    <td class="small text-muted" th:text="${c.ubicacion()}">Zona A</td>
+                    <td class="tabular fw-medium" th:text="'S/ ' + ${#numbers.formatDecimal(c.tarifaHora(), 1, 'NONE', 2, 'POINT')}">S/ 80.00</td>
+                    <td>
+                        <span class="badge estado-badge" th:classappend="${@estadoUtil.badgeCancha(c.estado())}"
+                              th:text="${c.estado()}">DISPONIBLE</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/canchas/{id}/estado(id=${c.idCancha()})}" method="post" class="d-flex gap-2">
+                            <label th:for="${'estadoCancha-' + c.idCancha()}" class="visually-hidden">Estado de la cancha</label>
+                            <select th:id="${'estadoCancha-' + c.idCancha()}" name="estado"
+                                    class="form-select form-select-sm" style="max-width: 180px;">
+                                <option th:each="e : ${estadosCancha}" th:value="${e}" th:selected="${e == c.estado()}"
+                                        th:text="${e}">DISPONIBLE</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

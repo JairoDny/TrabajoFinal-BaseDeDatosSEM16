@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva reserva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alertas}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h1-cancha mb-1">Nueva reserva</h1>
+            <p class="small text-muted mb-0 texto-medida">
+                Reserva con al menos 24 horas de anticipación, en horas enteras entre 07:00 y 23:00.
+            </p>
+        </div>
+        <a th:href="@{/reservas}" class="btn btn-outline-secondary btn-sm">Ver mis reservas</a>
+    </div>
+
+    <form th:action="@{/reservas/nueva}" th:object="${form}" method="post" novalidate>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div id="panelSelectorReserva" class="panel-cancha p-4">
+                    <!-- 1. Deporte -->
+                    <div class="mb-4">
+                        <label for="idTipoCancha" class="form-label fw-semibold">1. Elige el deporte</label>
+                        <div id="deporteCards" class="deporte-grid d-none" data-solo-js></div>
+                        <div data-sin-js>
+                            <select id="idTipoCancha" th:field="*{idTipoCancha}" class="form-select">
+                                <option th:each="t : ${tiposCancha}"
+                                        th:value="${t.idTipoCancha()}"
+                                        th:attr="data-nombre=${t.nombre()},
+                                                 data-etiqueta=${t.descripcion() != null ? t.descripcion() : t.nombre()},
+                                                 data-tarifa=${t.tarifaHora()}"
+                                        th:text="${t.nombre() + ' (S/ ' + #numbers.formatDecimal(t.tarifaHora(), 1, 'NONE', 2, 'POINT') + '/h)'}">
+                                    FUTBOL
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 2. Cancha -->
+                    <div class="mb-4">
+                        <label for="idCancha" class="form-label fw-semibold">2. Selecciona la cancha</label>
+                        <div id="canchaChips" class="cancha-chips d-none" data-solo-js></div>
+                        <div data-sin-js>
+                            <select id="idCancha" th:field="*{idCancha}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('idCancha')} ? 'is-invalid'">
+                                <option th:each="c : ${canchas}"
+                                        th:value="${c.idCancha()}"
+                                        th:attr="data-tipo=${c.idTipoCancha()},
+                                                 data-nombre=${c.nombre()},
+                                                 data-tarifa=${c.tarifaHora()},
+                                                 data-min=${c.minParticipantes()},
+                                                 data-max=${c.maxParticipantes()},
+                                                 data-ubicacion=${c.ubicacion()}"
+                                        th:text="${c.nombre() + ' (' + c.ubicacion() + ')'}">
+                                    Fútbol 1
+                                </option>
+                            </select>
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('idCancha')}" th:errors="*{idCancha}"></div>
+                    </div>
+
+                    <!-- 3. Fecha y duración -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="fecha" class="form-label fw-semibold">3. Fecha del partido</label>
+                            <input type="date" id="fecha" th:field="*{fecha}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('fecha')} ? 'is-invalid'" required>
+                            <div class="form-text">Reserva con al menos 24 horas de anticipación.</div>
+                            <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="horas" class="form-label fw-semibold">Duración</label>
+                            <div class="d-flex align-items-center gap-2 d-none" data-solo-js>
+                                <button type="button" id="btnMenosHoras" class="btn btn-outline-secondary"
+                                        aria-label="Restar una hora">
+                                    <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                                </button>
+                                <span id="horasValorTexto" class="marcador marcador-lg px-3 tabular">1 hora</span>
+                                <button type="button" id="btnMasHoras" class="btn btn-outline-secondary"
+                                        aria-label="Sumar una hora">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div data-sin-js>
+                                <select id="horas" th:field="*{horas}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('horas')} ? 'is-invalid'">
+                                    <option th:each="hrs : ${#numbers.sequence(1, 6)}"
+                                            th:value="${hrs}"
+                                            th:text="${hrs + (hrs == 1 ? ' hora' : ' horas')}">1 hora</option>
+                                </select>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('horas')}" th:errors="*{horas}"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Tira de horas -->
+                    <div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <label for="horaInicio" class="form-label fw-semibold mb-0">4. Horario (07:00 a 23:00)</label>
+                            <span class="small text-muted">Tachadas: ocupadas o con menos de 24 h</span>
+                        </div>
+                        <div id="tiraHoras" class="tira-horas d-none" data-solo-js></div>
+                        <div data-sin-js>
+                            <select id="horaInicio" th:field="*{horaInicio}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('horaInicio')} ? 'is-invalid'">
+                                <option th:each="h : ${#numbers.sequence(7, 22)}"
+                                        th:value="${h}"
+                                        th:text="${(h < 10 ? '0' + h : h) + ':00'}">18:00</option>
+                            </select>
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('horaInicio')}" th:errors="*{horaInicio}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="panel-cancha p-4 mb-3">
+                    <h2 class="h4 mb-3">Marcador de reserva</h2>
+                    <div class="border rounded p-3 mb-3" style="background-color: var(--tiza);">
+                        <div class="small text-muted">Cálculo por hora</div>
+                        <div class="fw-semibold tabular mb-2" id="resumenTarifa">S/ 0.00 × 1h</div>
+                        <div class="small text-muted">Horario seleccionado</div>
+                        <div class="marcador marcador-lg mb-2" id="resumenHorario">--:-- - --:--</div>
+                        <div class="small text-muted">Total a dividir</div>
+                        <div class="marcador marcador-xl" id="resumenTotal">S/ 0.00</div>
+                    </div>
+
+                    <div class="small text-muted mb-3" id="resumenParticipantes"></div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Crear borrador y elegir participantes
+                    </button>
+                    <p class="small text-muted mt-2 mb-0">
+                        Los alumnos necesitan matrícula activa en el semestre vigente para organizar. El borrador dura 30 minutos.
+                    </p>
+                </div>
+
+                <div class="panel-cancha p-4">
+                    <h2 class="h5 mb-2">Horarios ocupados ese día</h2>
+                    <p class="text-muted small mb-3">
+                        Las reservas en estado Por cancelar o Reservada ocupan la cancha.
+                    </p>
+                    <div id="ocupadosLista" class="d-flex flex-column gap-2">
+                        <span class="text-muted small">Consultando disponibilidad...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
